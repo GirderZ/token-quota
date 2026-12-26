@@ -41,7 +41,7 @@ extension AppDelegate {
             item("取消登录启动申请", #selector(cancelLogin))
         }
         menu.addItem(.separator()); item("打开 Codex / ChatGPT", #selector(openHost))
-        item("关于Token额度", #selector(showAbout)); item("退出Token额度", #selector(quit))
+        item("关于 Token额度", #selector(showAbout)); item("退出 Token额度", #selector(quit))
         return menu
     }
     @objc func toggleLogin() { setLoginEnabled(SMAppService.mainApp.status != .enabled) }
@@ -64,8 +64,13 @@ extension AppDelegate {
         }
     }
     @objc func showAbout() {
-        let alert = NSAlert(); alert.messageText = "Token额度 · Codex Badge for Mac"
-        alert.informativeText = "\(appVersion) · 原生 macOS 版本\n\n灵感与协议参考：returnk/codex-usage-badge（MIT）\nhttps://github.com/returnk/codex-usage-badge\n\n通过本机 Codex CLI 只读获取额度，每 60 秒同步。\n不发送模型请求，不收集登录凭据。\n第三方工具，非 OpenAI 官方产品。"
+        let alert = NSAlert()
+        alert.messageText = "Token额度 \(appVersion) · macOS"
+        alert.informativeText = """
+        每 60 秒只读查询 Codex 额度，不使用重置机会。
+        第三方工具，非 OpenAI 官方产品。
+        灵感来源：returnk/codex-usage-badge（MIT）
+        """
         alert.runModal()
     }
     @objc func openHost() {

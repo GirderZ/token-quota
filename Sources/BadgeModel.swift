@@ -12,7 +12,7 @@ final class BadgeModel: ObservableObject {
     @Published var floating = UserDefaults.standard.object(forKey: "floating") as? Bool ?? true
     @Published var followHost = UserDefaults.standard.bool(forKey: "followHost")
     let client = QuotaClient()
-    private let worker = DispatchQueue(label: "local.codexbadge.quota", qos: .utility)
+    private let worker = DispatchQueue(label: "local.tokenquota.quota", qos: .utility)
     var onUpdate: (() -> Void)?
     var stale: Bool { isStale(at: now) }
     func isStale(at date: Date) -> Bool {

@@ -77,7 +77,7 @@ final class QuotaClient {
             output = stdout
             do { try p.run() } catch { throw BadgeError.message("无法启动 Codex CLI") }
         }
-        _ = try request("initialize", params: ["clientInfo": ["name": "codex_badge_mac", "title": "Token额度 Mac", "version": appVersion]])
+        _ = try request("initialize", params: ["clientInfo": ["name": "token_quota_macos", "title": "TokenQuota", "version": appVersion]])
         try send(["method": "initialized", "params": [:]])
     }
     private func send(_ value: [String: Any]) throws {

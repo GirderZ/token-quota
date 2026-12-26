@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-repo="GirderZ/token-quota-mac"
+repo="GirderZ/token-quota"
 destination="${HOME}/Applications/Token额度.app"
 requested_version=""
 open_after=1
@@ -11,12 +11,12 @@ while [ "$#" -gt 0 ]; do
     --version) [ "$#" -ge 2 ] || exit 2; requested_version="$2"; shift 2 ;;
     --no-open) open_after=0; shift ;;
     --replace) replace=1; shift ;;
-    --help) echo '用法：bash install.sh [--destination /绝对路径/Token额度.app] [--version v1.0] [--no-open] [--replace]'; exit 0 ;;
+    --help) echo 'macOS 安装用法：bash install.sh [--destination /绝对路径/Token额度.app] [--version v1.0] [--no-open] [--replace]'; exit 0 ;;
     *) echo "未知参数：$1" >&2; exit 2 ;;
   esac
 done
-[ "$(uname -s)" = Darwin ] || { echo '仅支持 macOS。' >&2; exit 1; }
-[ "$(uname -m)" = arm64 ] || { echo '预编译版本仅支持 Apple 芯片 Mac。' >&2; exit 1; }
+[ "$(uname -s)" = Darwin ] || { echo '此脚本仅用于 macOS。请在 Windows 上下载并解压 Windows 版 ZIP。' >&2; exit 1; }
+[ "$(uname -m)" = arm64 ] || { echo 'macOS 版仅支持 Apple 芯片。' >&2; exit 1; }
 major=$(/usr/bin/sw_vers -productVersion | /usr/bin/cut -d. -f1)
 [ "$major" -ge 13 ] || { echo '需要 macOS 13 或更新版本。' >&2; exit 1; }
 case "$destination" in /*.app) ;; *) echo '安装路径必须是以 .app 结尾的绝对路径。' >&2; exit 2 ;; esac
@@ -51,12 +51,14 @@ if [ -e "$destination" ]; then
   [ -f "$destination/Contents/Info.plist" ] || { echo '目标不是有效应用，未覆盖。' >&2; exit 1; }
   [ "$(/usr/bin/plutil -extract CFBundleIdentifier raw -o - "$destination/Contents/Info.plist")" = 'local.henry.CodexBadge' ] || { echo '目标是其他应用，未覆盖。' >&2; exit 1; }
   installed=$(/usr/bin/plutil -extract CFBundleShortVersionString raw -o - "$destination/Contents/Info.plist")
-  if [ "$installed" = "$version" ]; then
+  installed_build=$(/usr/bin/plutil -extract CFBundleVersion raw -o - "$destination/Contents/Info.plist" 2>/dev/null || true)
+  build=$(/usr/bin/plutil -extract CFBundleVersion raw -o - "$plist")
+  if [ "$installed" = "$version" ] && [ "$installed_build" = "$build" ]; then
     echo "已经安装 ${tag}：$destination"
     [ "$open_after" -eq 0 ] || /usr/bin/open "$destination"
     exit 0
   fi
-  [ "$replace" -eq 1 ] || { echo '已有其他版本。请先退出旧版，再加 --replace 升级。' >&2; exit 1; }
+  [ "$replace" -eq 1 ] || { echo '检测到已安装的版本或构建不同。请先退出应用，再加 --replace 升级。' >&2; exit 1; }
   if /usr/bin/pgrep -x CodexBadge >/dev/null; then echo '请先退出正在运行的 Token额度，再升级。' >&2; exit 1; fi
 fi
 mkdir -p "$(dirname "$destination")"

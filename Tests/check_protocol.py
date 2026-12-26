@@ -13,7 +13,10 @@ def server():
         request = json.loads(input())
         assert request["method"] == method
         if method == "initialize":
-            assert request["params"]["clientInfo"]["version"] == os.environ["TEST_VERSION"]
+            client = request["params"]["clientInfo"]
+            assert client["version"] == os.environ["TEST_VERSION"]
+            assert client["title"] == "TokenQuota"
+            assert client["name"] == ("token_quota_windows" if os.name == "nt" else "token_quota_macos")
         if method == "account/read":
             assert request["params"] == {"refreshToken": False}
             Path(os.environ["TEST_MARKER"]).touch()

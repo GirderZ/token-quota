@@ -53,7 +53,7 @@
                   <TextBlock DockPanel.Dock="Right" Text="{Binding Percent}" FontFamily="Segoe UI" FontSize="31"
                              FontWeight="SemiBold" Foreground="{Binding Color}"/>
                 </DockPanel>
-                <ProgressBar Value="{Binding Remaining}" Height="6" Margin="0,9,0,12" Foreground="{Binding Color}">
+                <ProgressBar Value="{Binding Remaining, Mode=OneWay}" Height="6" Margin="0,9,0,12" Foreground="{Binding Color}">
                   <ProgressBar.Template>
                     <ControlTemplate TargetType="ProgressBar">
                       <Grid>

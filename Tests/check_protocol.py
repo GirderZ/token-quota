@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 
 
 def server():
@@ -44,6 +45,18 @@ def check(app):
             assert run.stdout.strip() == "300=76%,10080=0%", "Windows 读数错误"
         else:
             assert [w["remaining"] for w in json.loads(run.stdout)["windows"]] == ["76%", "0%"]
+        if windows and os.environ.get("CI") == "true":
+            marker.unlink()
+            with subprocess.Popen([app], env=env) as desktop:
+                try:
+                    for _ in range(100):
+                        if marker.exists() or desktop.poll() is not None:
+                            break
+                        time.sleep(0.1)
+                    time.sleep(1)
+                    assert marker.exists() and desktop.poll() is None, "托盘启动或首次同步失败"
+                finally:
+                    desktop.terminate()
         print("通过只读协议测试")
 
 

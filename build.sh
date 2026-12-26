@@ -3,8 +3,8 @@ set -euo pipefail
 cd "${0:A:h}"
 APP="$PWD/Token额度.app"
 VERSION=$(<VERSION)
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "${TMPDIR:-/tmp}/codex-badge-mac-swift-cache"
-xcrun swiftc -swift-version 5 -target arm64-apple-macosx13.0 -O -module-cache-path "${TMPDIR:-/tmp}/codex-badge-mac-swift-cache" \
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "${TMPDIR:-/tmp}/token-quota-swift-cache"
+xcrun swiftc -swift-version 5 -target arm64-apple-macosx13.0 -O -module-cache-path "${TMPDIR:-/tmp}/token-quota-swift-cache" \
     -framework Cocoa -framework SwiftUI -framework ServiceManagement \
     Sources/*.swift Tests/QuotaTests.swift \
     -o "$APP/Contents/MacOS/CodexBadge"
@@ -19,11 +19,11 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <key>CFBundleIconFile</key><string>Badge</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>${VERSION}</string>
-<key>CFBundleVersion</key><string>11</string>
+<key>CFBundleVersion</key><string>12</string>
 <key>LSUIElement</key><true/>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 <key>NSHighResolutionCapable</key><true/>
-<key>NSHumanReadableCopyright</key><string>Native Mac implementation. Inspired by returnk/codex-usage-badge (MIT).</string>
+<key>NSHumanReadableCopyright</key><string>© 2026 GirderZ · Token额度（MIT）</string>
 </dict></plist>
 PLIST
 cp THIRD_PARTY_LICENSE.txt "$APP/Contents/Resources/THIRD_PARTY_LICENSE.txt"

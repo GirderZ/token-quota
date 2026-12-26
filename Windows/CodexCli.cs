@@ -14,7 +14,8 @@ internal static class CodexCli
         var info = new ProcessStartInfo(path, "app-server --stdio")
         {
             UseShellExecute = false, CreateNoWindow = true,
-            RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true
+            RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
+            StandardOutputEncoding = System.Text.Encoding.UTF8
         };
         // npm 的启动器是 .cmd，路径通过独立的环境变量传入。
         if (path.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase))

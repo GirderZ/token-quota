@@ -3,6 +3,7 @@ using System.IO;
 using System.Web.Script.Serialization;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Controls;
 using System.Windows.Media.Imaging;
 using Json = System.Collections.Generic.Dictionary<string, object>;
 
@@ -69,6 +70,13 @@ internal static class WindowsTests
             badge.UpdateLayout();
             Check(details.ActualHeight > 400 && details.ActualHeight < 620, "窗口高度");
             Check(details.Rows.Items.Count == 2 && badge.Percent.Text == "76%", "窗口内容");
+            for (int i = 0; i < 2; i++)
+            {
+                var row = (ContentPresenter)details.Rows.ItemContainerGenerator.ContainerFromIndex(i);
+                var fill = (Border)details.Rows.ItemTemplate.FindName("Fill", row);
+                var width = ((Grid)fill.Parent).ActualWidth;
+                Check(Math.Abs(width * preview.Windows[i].Remaining / 100 - fill.ActualWidth) < 1, "额度条宽度");
+            }
             if (output != null)
             {
                 Directory.CreateDirectory(output);

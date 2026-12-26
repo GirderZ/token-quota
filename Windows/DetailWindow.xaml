@@ -53,16 +53,15 @@
                   <TextBlock DockPanel.Dock="Right" Text="{Binding Percent}" FontFamily="Segoe UI" FontSize="31"
                              FontWeight="SemiBold" Foreground="{Binding Color}"/>
                 </DockPanel>
-                <ProgressBar Value="{Binding Remaining, Mode=OneWay}" Height="6" Margin="0,9,0,12" Foreground="{Binding Color}">
-                  <ProgressBar.Template>
-                    <ControlTemplate TargetType="ProgressBar">
-                      <Grid>
-                        <Border Name="PART_Track" CornerRadius="3" Background="{DynamicResource Track}"/>
-                        <Border Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="3" Background="{TemplateBinding Foreground}"/>
-                      </Grid>
-                    </ControlTemplate>
-                  </ProgressBar.Template>
-                </ProgressBar>
+                <Border Background="{DynamicResource Track}" Height="6" CornerRadius="3" Margin="0,9,0,12">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="{Binding Filled}"/>
+                      <ColumnDefinition Width="{Binding Empty}"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Name="Fill" CornerRadius="3" Background="{Binding Color}"/>
+                  </Grid>
+                </Border>
                 <StackPanel TextElement.Foreground="{DynamicResource Secondary}">
                   <StackPanel Orientation="Horizontal">
                     <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE823;" VerticalAlignment="Center" Margin="0,0,5,0"/>

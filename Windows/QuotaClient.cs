@@ -30,7 +30,7 @@ internal sealed class QuotaClient : IDisposable
                     server.BeginErrorReadLine();
                 }
                 await Request("initialize", new { clientInfo = new {
-                    name = "token_quota_windows", title = "Token额度", version = Program.Version
+                    name = "token_quota_windows", title = "TokenQuota", version = Program.Version
                 } });
                 await Send(new { method = "initialized", @params = new { } });
             }
@@ -87,6 +87,7 @@ internal sealed class QuotaClient : IDisposable
                 if (!child.WaitForExit(800)) child.Kill();
             }
             catch (InvalidOperationException) { } // 进程已退出。
+            catch (System.IO.IOException) { } // 管道已关闭。
         }
     }
 

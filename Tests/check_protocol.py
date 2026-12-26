@@ -57,7 +57,7 @@ def check(app):
                     assert marker.exists() and desktop.poll() is None, "托盘启动或首次同步失败"
                 finally:
                     desktop.terminate()
-        print("通过只读协议测试")
+        print("PASS")
 
 
 if __name__ == "__main__":

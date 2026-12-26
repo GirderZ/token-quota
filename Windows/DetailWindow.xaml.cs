@@ -29,7 +29,9 @@ public partial class DetailWindow : Window
         Empty.Visibility = data?.Windows.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
         EmptyTitle.Text = loading ? "正在连接 Codex" : "暂无可显示的额度";
         Rows.ItemsSource = data?.Windows.Select(w => new {
-            Label = w.Label + "剩余", Percent = w.Percent + "%", w.Remaining,
+            Label = w.Label + "剩余", Percent = w.Percent + "%",
+            Filled = new GridLength(w.Remaining, GridUnitType.Star),
+            Empty = new GridLength(100 - w.Remaining, GridUnitType.Star),
             Color = Theme.Brush(w.ColorKey), Countdown = w.Countdown(now), ResetTime = w.ResetTime(now)
         }).ToList();
         Error.Text = error;

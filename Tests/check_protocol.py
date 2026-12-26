@@ -1,0 +1,51 @@
+"""用独立的模拟 CLI 验证两端协议，不接触本机账号。"""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+
+def server():
+    def reply(method, result):
+        request = json.loads(input())
+        assert request["method"] == method
+        if method == "initialize":
+            assert request["params"]["clientInfo"]["version"] == os.environ["TEST_VERSION"]
+        if method == "account/read":
+            assert request["params"] == {"refreshToken": False}
+            Path(os.environ["TEST_MARKER"]).touch()
+        print('{"method":"notice"}')
+        print(json.dumps({"id": request["id"], "result": result}), flush=True)
+
+    reply("initialize", {})
+    assert json.loads(input())["method"] == "initialized"
+    reply("account/rateLimits/read", {"rateLimits": {
+        "primary": {"usedPercent": 100, "windowDurationMins": 10080},
+        "secondary": {"usedPercent": 24, "windowDurationMins": 300}
+    }})
+    reply("account/read", {"account": {"planType": "plus"}})
+
+
+def check(app):
+    with tempfile.TemporaryDirectory() as folder:
+        windows = os.name == "nt"
+        cli = Path(folder, "mock cli.cmd" if windows else "mock cli")
+        marker = Path(folder, "done")
+        command = f'"{sys.executable}" "{Path(__file__).resolve()}" --mock'
+        cli.write_text(("@echo off\n" if windows else "#!/bin/sh\nexec ") + command + "\n")
+        cli.chmod(0o700)
+        env = dict(os.environ, CODEX_BADGE_CLI=str(cli), TEST_MARKER=str(marker),
+                   TEST_VERSION=Path("VERSION").read_text().strip())
+        run = subprocess.run([app, "--probe"], env=env, capture_output=True, text=True, timeout=40)
+        assert run.returncode == 0 and marker.exists(), "模拟 CLI 请求未完成"
+        if windows:
+            assert run.stdout.strip() == "300=76%,10080=0%", "Windows 读数错误"
+        else:
+            assert [w["remaining"] for w in json.loads(run.stdout)["windows"]] == ["76%", "0%"]
+        print("通过只读协议测试")
+
+
+if __name__ == "__main__":
+    server() if sys.argv[1] == "--mock" else check(sys.argv[1])

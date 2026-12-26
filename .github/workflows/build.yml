@@ -1,20 +1,39 @@
 name: 构建与检查
 on:
   push:
-    branches: [main]
+    branches: [main, 'release/**']
   pull_request:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  build:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 构建并检查 Windows 窗口
+        run: ./Windows/build.ps1
+      - name: 只读协议测试
+        run: python Tests/check_protocol.py dist/TokenQuota/TokenQuota.exe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: TokenQuotaWindows
+          path: |
+            dist/*.zip
+            dist/preview/
+  mac:
     runs-on: macos-15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: 检查安装脚本语法
         run: bash -n install.sh
       - name: 构建、签名与功能检查
         run: ./build.sh
+      - name: 只读协议测试
+        run: python3 Tests/check_protocol.py ./Token额度.app/Contents/MacOS/CodexBadge
       - name: 生成安装包与校验值
         run: ./Tools/package-release.sh
       - uses: actions/upload-artifact@v4

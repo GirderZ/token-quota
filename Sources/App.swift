@@ -611,7 +611,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func activated() { model.refreshLoginStatus() }
     @objc func showAbout() {
         let alert = NSAlert(); alert.messageText = "Token额度 · Codex Badge for Mac"
-        alert.informativeText = "1.5.4 · 原生 macOS 版本\n\n灵感与协议参考：returnk/codex-usage-badge（MIT）\nhttps://github.com/returnk/codex-usage-badge\n\n通过本机 Codex CLI 只读获取额度，每 60 秒同步。\n不发送模型请求，不收集登录凭据。\n第三方工具，非 OpenAI 官方产品。"
+        alert.informativeText = "\(appVersion) · 原生 macOS 版本\n\n灵感与协议参考：returnk/codex-usage-badge（MIT）\nhttps://github.com/returnk/codex-usage-badge\n\n通过本机 Codex CLI 只读获取额度，每 60 秒同步。\n不发送模型请求，不收集登录凭据。\n第三方工具，非 OpenAI 官方产品。"
         alert.runModal()
     }
     @objc func openHost() {

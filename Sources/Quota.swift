@@ -1,5 +1,7 @@
 import Foundation
 
+let appVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "未知"
+
 // 与界面显示的整数百分比保持一致；10% 属于红色，40% 属于黄色。
 enum QuotaLevel: Equatable {
     case unknown, critical, warning, healthy
@@ -156,7 +158,7 @@ final class QuotaClient {
             if self.buffer.count > 8_000_000 { self.closed = true; self.buffer = Data() }
         }
         do { try p.run() } catch { stop(); throw BadgeError.message("无法启动 Codex CLI") }
-        _ = try request("initialize", params: ["clientInfo": ["name": "codex_badge_mac", "title": "Token额度 Mac", "version": "1.5.1"]])
+        _ = try request("initialize", params: ["clientInfo": ["name": "codex_badge_mac", "title": "Token额度 Mac", "version": appVersion]])
         try send(["method": "initialized", "params": [:]])
     }
     private func send(_ value: [String: Any]) throws {

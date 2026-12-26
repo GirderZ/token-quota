@@ -11,7 +11,7 @@ while [ "$#" -gt 0 ]; do
     --version) [ "$#" -ge 2 ] || exit 2; requested_version="$2"; shift 2 ;;
     --no-open) open_after=0; shift ;;
     --replace) replace=1; shift ;;
-    --help) echo '用法：bash install.sh [--destination /绝对路径/Token额度.app] [--version v1.5.1] [--no-open] [--replace]'; exit 0 ;;
+    --help) echo '用法：bash install.sh [--destination /绝对路径/Token额度.app] [--version v1.0] [--no-open] [--replace]'; exit 0 ;;
     *) echo "未知参数：$1" >&2; exit 2 ;;
   esac
 done
@@ -29,7 +29,7 @@ if [ -z "$requested_version" ]; then
 else
   tag="v${requested_version#v}"
 fi
-[[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo '版本格式不合法。' >&2; exit 1; }
+[[ "$tag" =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || { echo '版本格式不合法。' >&2; exit 1; }
 version="${tag#v}"
 asset="TokenQuotaMac-${tag}-arm64.zip"
 base="https://github.com/${repo}/releases/download/${tag}"

@@ -22,6 +22,10 @@ def server():
 
     reply("initialize", {})
     assert json.loads(input())["method"] == "initialized"
+    if os.environ.get("TEST_DISCONNECT") == "1":
+        assert json.loads(input())["method"] == "account/rateLimits/read"
+        Path(os.environ["TEST_MARKER"]).touch()
+        return
     reply("account/rateLimits/read", {"rateLimits": {
         "primary": {"usedPercent": 100, "windowDurationMins": 10080},
         "secondary": {"usedPercent": 24, "windowDurationMins": 300}
@@ -45,6 +49,10 @@ def check(app):
             assert run.stdout.strip() == "300=76%,10080=0%", "Windows 读数错误"
         else:
             assert [w["remaining"] for w in json.loads(run.stdout)["windows"]] == ["76%", "0%"]
+        marker.unlink()
+        failed = subprocess.run([app, "--probe"], env=dict(env, TEST_DISCONNECT="1"),
+                                capture_output=True, timeout=15)
+        assert marker.exists() and failed.returncode == 1 and not failed.stdout, "断线不应返回额度"
         if windows and os.environ.get("CI") == "true":
             marker.unlink()
             with subprocess.Popen([app], env=env) as desktop:

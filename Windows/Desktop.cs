@@ -56,7 +56,7 @@ internal sealed class Desktop : IDisposable
             if (e.Key == Key.Escape) Hide();
             if (e.Key == Key.F5) Refresh();
         };
-        Placement.Badge(badge, settings);
+        Placement.PlaceBadge(badge, settings);
         Theme.Apply(settings.Appearance);
         Render();
         SystemEvents.PowerModeChanged += PowerChanged;
@@ -71,7 +71,7 @@ internal sealed class Desktop : IDisposable
     {
         var now = DateTime.Now;
         if (now >= nextSync || (nextSync - now).TotalSeconds > 60) Refresh();
-        if (now.Second % 5 == 0) UpdateVisibility();
+        if (settings.FollowHost && now.Second % 5 == 0) UpdateVisibility();
         if (details.IsVisible)
         {
             if (now.Second % 15 == 0) details.Render(data, error, loading, settings.Pinned);
@@ -138,16 +138,14 @@ internal sealed class Desktop : IDisposable
 
     private void SavePosition()
     {
-        settings.X = badge.Left;
-        settings.Y = badge.Top;
-        Placement.Badge(badge, settings);
+        Placement.ClampBadge(badge);
         settings.X = badge.Left;
         settings.Y = badge.Top;
         Apply();
         if (details.IsVisible) Position();
     }
 
-    private void ResetPosition() { Placement.Badge(badge, settings, true); SavePosition(); }
+    private void ResetPosition() { Placement.PlaceBadge(badge, settings, true); SavePosition(); }
     private void TogglePin() { settings.Pinned = !settings.Pinned; Apply(); }
 
     private void OpenMenu()
@@ -186,7 +184,7 @@ internal sealed class Desktop : IDisposable
 
     private void DisplayChanged(object sender, EventArgs e) => badge.Dispatcher.InvokeAsync(() =>
     {
-        Placement.Badge(badge, settings);
+        Placement.PlaceBadge(badge, settings);
         if (details.IsVisible) Position();
     });
 

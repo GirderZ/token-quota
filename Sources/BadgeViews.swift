@@ -9,13 +9,10 @@ enum Palette {
                 green: CGFloat((hex >> 8) & 255) / 255,
                 blue: CGFloat(hex & 255) / 255, alpha: 1)
     }
-    static func adaptiveNS(_ light: UInt32, _ dark: UInt32) -> NSColor {
-        NSColor(name: nil) { appearance in
-            rgb(appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light)
-        }
-    }
     static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
-        Color(nsColor: adaptiveNS(light, dark))
+        Color(nsColor: NSColor(name: nil) { appearance in
+            rgb(appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light)
+        })
     }
     static let surface = adaptive(0xFFFFFF, 0x212121)
     static let card = adaptive(0xF7F7F8, 0x2F2F2F)
@@ -23,12 +20,10 @@ enum Palette {
     static let secondary = adaptive(0x676767, 0xB4B4B4)
     static let track = adaptive(0xE5E5E5, 0x484848)
     static let border = adaptive(0xE5E5E5, 0x424242)
-    static let successNS = adaptiveNS(0x078565, 0x42C99A)
-    static let warningNS = adaptiveNS(0x9A6B00, 0xF3C752)
-    static let dangerNS = adaptiveNS(0xC83E3E, 0xF47C7C)
-    static let success = Color(nsColor: successNS)
+    static let success = adaptive(0x078565, 0x42C99A)
+    static let warning = adaptive(0x9A6B00, 0xF3C752)
+    static let danger = adaptive(0xC83E3E, 0xF47C7C)
     static let active = Color(nsColor: rgb(0x10A37F))
-    static let warning = Color(nsColor: warningNS)
 }
 
 struct TokenSymbol: Shape {
@@ -45,15 +40,15 @@ struct TokenMark: View {
     }
 }
 
-func quotaNSColor(_ remaining: Double?) -> NSColor {
+private func quotaColor(_ remaining: Double?) -> Color {
     switch QuotaLevel.classify(remaining) {
-    case .critical: return Palette.dangerNS
-    case .warning: return Palette.warningNS
-    case .healthy: return Palette.successNS
-    case .unknown: return Palette.adaptiveNS(0x676767, 0xB4B4B4)
+    case .critical: return Palette.danger
+    case .warning: return Palette.warning
+    case .healthy: return Palette.success
+    case .unknown: return Palette.secondary
     }
 }
-func quotaColor(_ remaining: Double?) -> Color { Color(nsColor: quotaNSColor(remaining)) }
+
 struct CapsuleView: View {
     @ObservedObject var model: BadgeModel
     var body: some View {

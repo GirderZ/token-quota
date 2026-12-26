@@ -13,6 +13,7 @@ extension AppDelegate {
     }
     func contextMenu() -> NSMenu {
         let menu = NSMenu()
+        menu.autoenablesItems = false
         func item(_ title: String, _ action: Selector, checked: Bool? = nil) {
             let item = NSMenuItem(title: title, action: action, keyEquivalent: ""); item.target = self
             if let checked { item.state = checked ? .on : .off }; menu.addItem(item)
@@ -34,6 +35,7 @@ extension AppDelegate {
         item("恢复默认位置", #selector(resetAction))
         let status = SMAppService.mainApp.status
         item("登录时启动 · " + loginStatusText(status), #selector(toggleLogin), checked: status == .enabled)
+        if status == .notFound { menu.items.last?.isEnabled = false }
         if status == .requiresApproval {
             item("前往系统设置允许…", #selector(openLoginSettings))
             item("取消登录启动申请", #selector(cancelLogin))

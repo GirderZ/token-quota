@@ -1,7 +1,7 @@
 # 项目协作约定
 
 - 本项目目前只有中文界面；README、使用说明、Issue 模板和新增文案使用中文。
-- 安装任务请先读 `docs/AGENT_INSTALL.md`；维护源码使用 `./build.sh` 构建及运行自检。
+- 安装任务请先读 `docs/AGENT_INSTALL.md`；Mac 用 `./build.sh`，Windows 用 `Windows/build.ps1` 构建及自检。
 - 保持额度只读，不创建模型请求，不自动兑换重置机会。
 - 不读取、打印、提交 auth.json、令牌、邮箱或用户协议日志。
 - `.app`、安装 ZIP、个人验证记录、原始设计参考和开发临时文件不提交到 Git。

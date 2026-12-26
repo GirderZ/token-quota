@@ -18,7 +18,7 @@ internal static class Placement
         return new Rect(r.X / dpi.DpiScaleX, r.Y / dpi.DpiScaleY, r.Width / dpi.DpiScaleX, r.Height / dpi.DpiScaleY);
     }
 
-    public static void Badge(Badge badge, Settings settings, bool reset = false)
+    public static void PlaceBadge(Badge badge, Settings settings, bool reset = false)
     {
         if (reset || settings.X == int.MinValue)
         {
@@ -28,6 +28,11 @@ internal static class Placement
         }
         badge.Left = settings.X;
         badge.Top = settings.Y;
+        ClampBadge(badge);
+    }
+
+    public static void ClampBadge(Badge badge)
+    {
         var bounds = WorkArea(badge, false);
         badge.Left = Clamp(badge.Left, bounds.Left, bounds.Right - badge.Width);
         badge.Top = Clamp(badge.Top, bounds.Top, bounds.Bottom - badge.Height);

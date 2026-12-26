@@ -1,36 +1,33 @@
-# 给安装 Agent 的中文指南
+# 安装 Token额度
 
-目标：在用户授权的 Mac 上安装 Token额度，不替用户登录账号。
+从 [GitHub 最新版](https://github.com/GirderZ/token-quota-mac/releases/latest) 下载与系统匹配的 ZIP 和 `SHA256SUMS.txt`。1.0 是 Windows 和 Mac 统一版本，发布晚于原 Mac 版 1.5.4。升级前先退出旧版。
 
-## 安装前
+## Windows
 
-1. 阅读仓库 README 与 `install.sh`，确认来源为 `GirderZ/token-quota-mac`。
-2. 检查 macOS ≥13、Apple 芯片；其他系统不要尝试运行 arm64 安装包。
-3. 确认用户希望安装。默认目录为 `~/Applications/Token额度.app`，无需管理员权限。
-4. 检查是否有可用 Codex CLI 或桌面应用；如果未登录，由用户在官方应用中完成登录，不读取或索取令牌。
+1. Windows 10 / 11 需要 .NET Framework 4.8 或更新版本。下载 `TokenQuotaWindows-v1.0.zip`。
+2. 在下载目录运行 `Get-FileHash .\TokenQuotaWindows-v1.0.zip -Algorithm SHA256`，与校验文件中同名的一行核对。校验失败请停止安装。
+3. 完整解压，将 `TokenQuota` 文件夹放在固定位置，例如 `%LOCALAPPDATA%\Programs\TokenQuota`。升级时检查原目录，保留用户的其他文件。
+4. 打开 `TokenQuota.exe`。需要时在托盘隐藏图标中找到它。程序未使用代码签名证书。
 
-## 执行
+## Mac
+
+需要 Apple 芯片和 macOS 13 或更高版本。手动安装可下载 `TokenQuotaMac-v1.0-arm64.zip`，解压后把应用移到「应用程序」。
+
+使用安装脚本时，先下载并检查脚本，再执行。安装器会核对 ZIP 的 SHA-256、应用标识、版本和临时签名。默认安装到 `~/Applications/Token额度.app`。
 
 ```bash
-curl -fL --connect-timeout 15 --max-time 60 https://github.com/GirderZ/token-quota-mac/releases/latest/download/install.sh -o /tmp/token-quota-install.sh
-# 查看脚本后再执行
-bash /tmp/token-quota-install.sh
+curl -fL https://github.com/GirderZ/token-quota-mac/releases/latest/download/install.sh -o token-quota-install.sh
+bash token-quota-install.sh --version v1.0
 ```
 
-安装脚本会读取最新 Release、下载 arm64 ZIP 与 SHA256SUMS.txt，核对哈希、Bundle ID、版本及签名完整性，随后安装。首次打开可能出现 macOS 确认，交给用户完成；不要关闭 Gatekeeper、清除隔离属性或修改账号安全设置。
+用 `--no-open` 仅安装，`--destination` 指定应用绝对路径。替换旧版需加 `--replace`。原有偏好设置会保留。Mac 版使用临时签名，未经 Apple 公证。
 
-仅安装而不启动时使用 `--no-open`。自定义位置使用 `--destination /绝对路径/Token额度.app`。
+## 登录与验证
 
-## 升级
+- 需要已登录的 Codex CLI。也可以使用包含可用 CLI 的桌面应用。若未自动识别，可设置环境变量 `CODEX_BADGE_CLI` 指向本机 CLI 的完整路径，重启本工具。
+- 两端都支持 `--self-test` 离线检查。Windows 使用 `TokenQuota.exe`，Mac 使用应用包中的 `Contents/MacOS/CodexBadge`。退出码 0 表示通过。
+- 正常启动后，点击菜单栏或托盘数字查看同步状态。重置时间和重置机会由接口提供。详情中的「立即刷新」可以手动同步。
 
-相同版本直接复用。不同版本先退出程序，再执行 `bash /tmp/token-quota-install.sh --replace`。目标若不是本应用，脚本会拒绝覆盖。不要删除系统偏好设置；已有设置会继续使用。
+## 给安装 Agent
 
-## 验证和报告
-
-- 从目标 Info.plist 读取 CFBundleShortVersionString。
-- 可运行 `目标路径/Contents/MacOS/CodexBadge --self-test`，不连接账号。
-- 用户授权启动后确认菜单栏或悬浮胶囊出现。首次同步可能需要等待。
-- 最后报告实际版本、安装位置、是否已启动，以及是否仍需用户处理系统确认或登录。
-- 下载、校验或启动失败时说明具体原因，不把“已下载”说成“安装运行成功”。
-
-网络访问失败时，先确认终端可以访问 GitHub。若电脑已配置代理，可给安装进程设置对应的 `HTTPS_PROXY`；不需要修改全局代理或关闭安全设置。Agent 应沿用用户已有的网络设置。
+沿用用户已有的网络设置。由用户处理系统安全提示或登录，不要关闭系统防护、移除隔离属性、读取或索取令牌。安装后说明实际版本、安装位置、是否已启动及是否完成同步。

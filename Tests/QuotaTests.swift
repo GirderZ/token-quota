@@ -23,7 +23,16 @@ func runQuotaTests() throws {
     }
     let credits = try parse(#"{"rateLimits":{},"rateLimitResetCredits":{"credits":[{"status":"available","expiresAt":2000},{"status":"available","expiresAt":900},{"status":"consumed","expiresAt":3000}]}}"#)
     check(credits.resetCount == 1 && credits.expiries.count == 1, "Ignore consumed and expired credits")
-    print("PASS: 10 quota parsing checks")
+    let noCount = try parse(#"{"rateLimits":{},"rateLimitResetCredits":{}}"#)
+    check(noCount.resetCount == nil, "Missing count stays unknown")
+    let zero = try parse(#"{"rateLimits":{"primary":{"usedPercent":100,"windowDurationMins":300}},"rateLimitResetCredits":{"availableCount":0}}"#)
+    check(zero.main?.percent == "0%" && zero.resetCount == 0, "Keep explicit zero")
+    for invalid in [#"{"rateLimits":{"primary":{"usedPercent":true,"windowDurationMins":300}}}"#,
+                    #"{"rateLimits":{"primary":{"usedPercent":0,"windowDurationMins":true}}}"#] {
+        let snapshot = try? parse(invalid)
+        check(snapshot == nil, "Reject JSON booleans")
+    }
+    print("PASS: 14 quota parsing checks")
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = TimeZone(identifier: "Asia/Shanghai")!
     let iso = ISO8601DateFormatter()
@@ -54,7 +63,8 @@ func runQuotaTests() throws {
     }
     check(PlanDisplay.label("future_plan") == nil, "Future plan labels stay hidden")
     check(PlanDisplay.label(nil) == nil, "Missing plan is not PLUS")
-    let fallback = try Snapshot.parse(["rateLimits": [:]], fallbackPlan: "enterprise")
+    var fallback = try Snapshot.parse(["rateLimits": [:]])
+    fallback.plan = "enterprise"
     check(fallback.planLabel == "ENTERPRISE", "Missing bucket plan uses account result")
     print("PASS: 23 plan presentation checks")
     let rect = CGRect(x: 11, y: 23, width: 74, height: 68)

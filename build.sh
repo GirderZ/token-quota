@@ -6,7 +6,7 @@ VERSION=$(<VERSION)
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "${TMPDIR:-/tmp}/codex-badge-mac-swift-cache"
 xcrun swiftc -swift-version 5 -target arm64-apple-macosx13.0 -O -module-cache-path "${TMPDIR:-/tmp}/codex-badge-mac-swift-cache" \
     -framework Cocoa -framework SwiftUI -framework ServiceManagement \
-    Sources/Quota.swift Sources/DisplayFormat.swift Sources/TokenGlyph.swift Sources/App.swift Tests/QuotaTests.swift Sources/main.swift \
+    Sources/*.swift Tests/QuotaTests.swift \
     -o "$APP/Contents/MacOS/CodexBadge"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
